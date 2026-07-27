@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { apiFetch } from "../api/client";
 
 function Nav() {
@@ -16,15 +16,26 @@ function Nav() {
     }
   };
 
+  const navLinkClass = ({ isActive }) =>
+    isActive ? "nav-link active" : "nav-link";
+
   return (
-    <nav className="row" style={{ marginBottom: 16 }}>
-      <Link className="btn" to="/transactions">
-        거래 목록
-      </Link>
-      <Link className="btn" to="/statistics">
-        통계
-      </Link>
-      <button type="button" className="btn" onClick={handleLogout}>
+    <nav className="app-nav">
+      <div className="app-nav-links">
+        <NavLink className={navLinkClass} to="/transactions">
+          거래 목록
+        </NavLink>
+        <NavLink className={navLinkClass} to="/statistics">
+          통계
+        </NavLink>
+        <NavLink className={navLinkClass} to="/categories">
+          카테고리
+        </NavLink>
+        <NavLink className={navLinkClass} to="/profile">
+          내 정보
+        </NavLink>
+      </div>
+      <button type="button" className="nav-logout" onClick={handleLogout}>
         로그아웃
       </button>
     </nav>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { API_BASE } from "../api/client";
+import "./pages.css";
 
 function Signup() {
   const [email, setEmail] = useState("");
@@ -33,38 +34,45 @@ function Signup() {
   };
 
   return (
-    <>
-      <h1>머니로그 회원가입</h1>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="이메일"
-          required
-        />
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="비밀번호 (8자 이상)"
-          minLength={8}
-          required
-        />
-        <input
-          type="text"
-          value={nickname}
-          onChange={(e) => setNickname(e.target.value)}
-          placeholder="닉네임"
-          required
-        />
-        <button type="submit">회원가입</button>
-      </form>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      <p>
-        이미 계정이 있으신가요? <Link to="/login">로그인</Link>
-      </p>
-    </>
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1>머니로그 회원가입</h1>
+        <form onSubmit={handleSubmit} className="auth-form">
+          <input
+            className="field"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="이메일"
+            required
+          />
+          <input
+            className="field"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="비밀번호 (8자 이상)"
+            minLength={8}
+            required
+          />
+          <input
+            className="field"
+            type="text"
+            value={nickname}
+            onChange={(e) => setNickname(e.target.value)}
+            placeholder="닉네임"
+            required
+          />
+          <button type="submit" className="btn primary">
+            회원가입
+          </button>
+        </form>
+        {error && <p className="error-text">{error}</p>}
+        <p className="auth-switch">
+          이미 계정이 있으신가요? <Link to="/login">로그인</Link>
+        </p>
+      </div>
+    </div>
   );
 }
 

@@ -1,36 +1,113 @@
 .page-wrap {
   max-width: 480px;
   margin: 0 auto;
-  padding: 16px;
+  padding: var(--space-lg);
   text-align: left;
 }
 
-.field {
-  border: 1.5px solid #333;
-  border-radius: 4px;
-  padding: 8px;
-  margin-bottom: 12px;
-  font-size: 14px;
-  background: #fafafa;
-  width: 100%;
+/* Nav — app tab bar (local extension, not a Toss-verified component) */
+.app-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.btn {
-  border: 1.5px solid #333;
-  background: #d8d8d8;
-  border-radius: 4px;
-  padding: 10px;
-  text-align: center;
-  font-weight: bold;
+.app-nav-links {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.nav-link {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
   font-size: 14px;
-  margin-bottom: 12px;
+  font-weight: 600;
+  color: var(--color-body);
+  text-decoration: none;
+}
+
+.nav-link.active {
+  color: var(--color-primary);
+  background: var(--color-weak-bg);
+}
+
+.nav-logout {
+  border: none;
+  background: none;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: var(--space-sm) var(--space-md);
+}
+
+.nav-logout:hover {
+  color: var(--color-body);
+}
+
+/* Text field — TDS Text Field states: focus/error/disabled (DESIGN.md §4) */
+.field {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+  font-size: 14px;
+  font-family: var(--font-sans);
+  background: var(--color-canvas);
+  color: var(--color-foreground);
+  width: 100%;
+  transition: border-color 0.15s ease;
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.field:disabled {
+  background: var(--color-surface);
+  color: var(--color-muted);
+  cursor: default;
+}
+
+/* Buttons — weak (default) / primary fill; marketing-web geometry per DESIGN.md §8 */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--btn-height);
+  border: 1px solid var(--color-border);
+  background: var(--color-canvas);
+  border-radius: var(--radius-btn);
+  padding: 0 var(--space-lg);
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-body);
+  margin-bottom: var(--space-md);
   cursor: pointer;
   width: 100%;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  text-decoration: none;
+}
+
+.btn:hover {
+  border-color: var(--color-muted);
 }
 
 .btn.primary {
-  background: #333;
-  color: #fff;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.btn.primary:hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
 }
 
 .btn:disabled {
@@ -38,120 +115,356 @@
   cursor: default;
 }
 
+.btn.danger {
+  background: var(--color-canvas);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.btn.danger:hover {
+  background: var(--color-danger);
+  color: var(--color-on-primary);
+}
+
+/* Profile — F-06, functional pass only (styling pending) */
+.profile-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  margin: 0 auto var(--space-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+}
+
 .btn.inline {
-  display: inline-block;
+  display: inline-flex;
   width: auto;
-  margin: 0 8px;
+  margin: 0 var(--space-md);
 }
 
 .btn.small {
   width: auto;
+  height: var(--btn-height-sm);
   margin: 0;
-  padding: 4px 8px;
+  padding: 0 var(--space-md);
+  font-size: 13px;
 }
 
 .row {
   display: flex;
-  gap: 8px;
+  gap: var(--space-md);
 }
 
 .row > * {
   flex: 1;
 }
 
+/* Transaction list row — local extension, not Toss-verified (DESIGN.md §4) */
 .list-item {
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  padding: 8px 10px;
-  margin-bottom: 6px;
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-md) 0;
+  margin-bottom: 0;
   font-size: 13px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #fdfdfd;
-  gap: 8px;
+  gap: var(--space-md);
 }
 
 .list-item .actions {
   display: flex;
-  gap: 6px;
+  gap: var(--space-sm);
   align-items: center;
 }
 
+/* Category badge — TDS Badge: weak, descriptive, not an action (DESIGN.md §4) */
 .tag {
   display: inline-block;
   font-size: 11px;
-  border: 1px solid #888;
-  border-radius: 10px;
-  padding: 1px 8px;
-  margin-right: 4px;
-  color: #555;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: var(--space-xs) var(--space-md);
+  margin-right: var(--space-xs);
+  background: var(--color-weak-bg);
+  color: var(--color-weak-fg);
 }
 
 .box {
-  border: 1.5px dashed #333;
-  background: #ececec;
-  padding: 8px;
-  margin-bottom: 12px;
-  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+  border-radius: var(--radius-md);
   font-size: 13px;
   text-align: center;
 }
 
 .label {
   font-size: 12px;
-  color: #888;
-  margin-bottom: 3px;
+  font-weight: 600;
+  color: var(--color-muted);
+  margin-bottom: var(--space-xs);
   display: block;
 }
 
+/* Summary card — local extension, "거래 요약 카드" (DESIGN.md §4) */
 .stat-box {
-  border: 1.5px solid #333;
-  border-radius: 4px;
-  padding: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
   text-align: center;
   font-size: 12px;
-  margin-bottom: 6px;
+  color: var(--color-muted);
+  margin-bottom: var(--space-sm);
 }
 
 .stat-box .num {
-  font-size: 18px;
-  font-weight: bold;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-foreground);
   display: block;
-  margin-top: 4px;
+  margin-top: var(--space-xs);
 }
 
-.chart-placeholder {
-  border: 1.5px dashed #333;
-  border-radius: 50%;
-  width: 140px;
-  height: 140px;
-  margin: 10px auto;
+.month-switcher {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
-  color: #888;
-  background: #e2e2e2;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-weight: 600;
+  color: var(--color-foreground);
+}
+
+/* Categorical palette — dataviz skill validated default (CVD-safe, fixed order).
+   series-1 anchored to the verified Toss primary (DESIGN.md §2) so the largest
+   category ties back to the real brand token instead of a coincidental blue. */
+:root {
+  --series-1: var(--color-primary);
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --series-5: #e87ba4;
+  --series-6: #008300;
+  --series-7: #4a3aa7;
+  --series-8: #e34948;
+  --series-other: #8b95a1;
+}
+
+/* Category pie chart — F-12, functional pass only (styling pending) */
+.pie-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.pie-chart-svg-wrap {
+  position: relative;
+  width: 140px;
+  height: 140px;
+}
+
+.pie-slice {
+  cursor: pointer;
+}
+
+.pie-slice.active {
+  opacity: 0.8;
+}
+
+.pie-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
+  pointer-events: none;
+}
+
+.pie-center-name {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.pie-center-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+
+.pie-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.pie-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pie-legend-item.active {
+  font-weight: 600;
+}
+
+.pie-legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pie-legend-name {
+  flex: 1;
+  color: var(--color-body);
+}
+
+.pie-legend-value {
+  color: var(--color-muted);
 }
 
 .note {
-  font-size: 11px;
-  color: #999;
+  font-size: 12px;
+  color: var(--color-muted);
   text-align: center;
-  margin-top: 6px;
+  margin-top: var(--space-sm);
 }
 
 .amount.income {
-  color: #1a7f37;
+  color: var(--color-income);
+  font-weight: 600;
 }
 
 .amount.expense {
-  color: #c0392b;
+  color: var(--color-danger);
+  font-weight: 600;
 }
 
 .error-text {
-  color: red;
+  color: var(--color-danger);
   font-size: 13px;
+}
+
+/* Auth screens — login / signup */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-xxl) var(--space-xl);
+  text-align: left;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-switch {
+  font-size: 13px;
+  color: var(--color-muted);
+  text-align: center;
+  margin-top: var(--space-md);
+}
+
+/* Segmented control — local extension, e.g. 지출/수입 category-type toggle (DESIGN.md §4) */
+.segmented {
+  display: flex;
+  background: var(--color-surface);
+  border-radius: var(--radius-btn);
+  padding: 2px;
+  gap: 2px;
+  margin-bottom: var(--space-md);
+}
+
+.segmented-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--color-body);
+  font-weight: 600;
+  font-size: 14px;
+  height: calc(var(--btn-height) - 8px);
+  border-radius: calc(var(--radius-btn) - 2px);
+  cursor: pointer;
+}
+
+.segmented-btn.active {
+  background: var(--color-canvas);
+  color: var(--color-primary);
+}
+
+/* Read-only info row — local extension for profile display (DESIGN.md §4) */
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.info-label {
+  color: var(--color-muted);
+}
+
+.info-value {
+  color: var(--color-foreground);
+  font-weight: 600;
+}
+
+/* Section divider — groups profile sub-forms (password change, account danger zone) */
+.section {
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+}
+
+.profile-card {
+  text-align: center;
+}
+
+.profile-stats {
+  margin-top: var(--space-md);
+}
+
+.stat-box .num.small {
+  font-size: 14px;
+}
+
+.note.compact {
+  margin-bottom: var(--space-sm);
+}
+
+.label.section-title {
+  text-align: center;
+  margin-top: var(--space-md);
 }

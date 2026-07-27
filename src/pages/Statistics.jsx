@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch, requireLogin } from "../api/client";
 import Nav from "../components/Nav";
+import PieChart from "../components/PieChart";
 import "./pages.css";
 
 function currentYearMonth() {
@@ -29,7 +30,9 @@ function Statistics() {
   }, []);
 
   const loadStats = useCallback(async () => {
-    const body = await apiFetch(`/api/statistics/monthly?yearMonth=${yearMonth}`);
+    const body = await apiFetch(
+      `/api/statistics/monthly?yearMonth=${yearMonth}`,
+    );
     if (!body) return;
     setStats(body.data);
   }, [yearMonth]);
@@ -43,12 +46,20 @@ function Statistics() {
       <Nav />
       <h1>월별 통계</h1>
 
-      <div className="field" style={{ textAlign: "center" }}>
-        <button type="button" className="btn inline" onClick={() => setYearMonth((ym) => shiftYearMonth(ym, -1))}>
+      <div className="month-switcher">
+        <button
+          type="button"
+          className="btn inline"
+          onClick={() => setYearMonth((ym) => shiftYearMonth(ym, -1))}
+        >
           ◀
         </button>
         {formatYearMonthLabel(yearMonth)}
-        <button type="button" className="btn inline" onClick={() => setYearMonth((ym) => shiftYearMonth(ym, 1))}>
+        <button
+          type="button"
+          className="btn inline"
+          onClick={() => setYearMonth((ym) => shiftYearMonth(ym, 1))}
+        >
           ▶
         </button>
       </div>
@@ -59,11 +70,11 @@ function Statistics() {
         <>
           <div className="row">
             <div className="stat-box">
-              총수입
+              총 수입
               <span className="num">{stats.income.toLocaleString()}</span>
             </div>
             <div className="stat-box">
-              총지출
+              총 지출
               <span className="num">{stats.expense.toLocaleString()}</span>
             </div>
             <div className="stat-box">
@@ -72,21 +83,12 @@ function Statistics() {
             </div>
           </div>
 
-          <span className="label" style={{ textAlign: "center", display: "block", marginTop: 10 }}>
-            카테고리별 지출 비중
-          </span>
-          <div className="chart-placeholder">차트 (다음 단계)</div>
+          <span className="label section-title">카테고리별 지출 비중</span>
 
           {stats.byCategory.length === 0 ? (
             <p className="note">이번 달 지출 내역이 없습니다.</p>
           ) : (
-            <div className="box">
-              {stats.byCategory.map((c) => (
-                <span key={c.categoryName} className="tag" style={{ marginBottom: 4, display: "inline-block" }}>
-                  {c.categoryName} {c.total.toLocaleString()}
-                </span>
-              ))}
-            </div>
+            <PieChart data={stats.byCategory} />
           )}
         </>
       )}
