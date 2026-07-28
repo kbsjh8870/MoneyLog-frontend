@@ -1,6 +1,45 @@
-export const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
+export const API_BASE =
+  import.meta.env.VITE_API_BASE || "http://localhost:8080";
 
-export async function apiFetch(path, options = {}) {
+function clearTokensAndRedirect() {
+  localStorage.removeItem("accessToken");
+  localStorage.removeItem("refreshToken");
+  location.href = "/login";
+}
+
+// 동시에 여러 요청이 401을 받아도 재발급 호출은 한 번만 나가도록 진행 중인 Promise를 공유
+let refreshingPromise = null;
+
+async function reissueAccessToken() {
+  if (!refreshingPromise) {
+    refreshingPromise = (async () => {
+      const refreshToken = localStorage.getItem("refreshToken");
+      if (!refreshToken) {
+        throw new Error("리프레시 토큰 없음");
+      }
+
+      const res = await fetch(`${API_BASE}/api/auth/reissue`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken }),
+      });
+      const body = await res.json().catch(() => ({}));
+
+      if (!res.ok || body.success === false) {
+        throw new Error(body.message || "토큰 재발급 실패");
+      }
+
+      localStorage.setItem("accessToken", body.data.accessToken);
+      localStorage.setItem("refreshToken", body.data.refreshToken);
+    })().finally(() => {
+      refreshingPromise = null;
+    });
+  }
+
+  return refreshingPromise;
+}
+
+export async function apiFetch(path, options = {}, _retried = false) {
   const token = localStorage.getItem("accessToken");
 
   const headers = {
@@ -23,11 +62,19 @@ export async function apiFetch(path, options = {}) {
 
   // 실패 판정: HTTP 상태가 실패거나, 응답의 success가 false인 경우
   if (!res.ok || body.success === false) {
-    // 토큰 만료/미인증(401) 시 토큰 제거 후 로그인 화면으로 되돌리기
     if (res.status === 401) {
-      localStorage.removeItem("accessToken");
-      localStorage.removeItem("refreshToken");
-      location.href = "/login";
+      // 액세스 토큰 만료로 보고 리프레시 토큰으로 재발급 후 한 번만 재시도
+      if (!_retried) {
+        try {
+          await reissueAccessToken();
+          return apiFetch(path, options, true);
+        } catch {
+          clearTokensAndRedirect();
+          return;
+        }
+      }
+      // 재시도에도 401이면(리프레시 토큰도 만료/무효) 로그인 화면으로
+      clearTokensAndRedirect();
       return;
     }
     // 그 외 에러: 에러 응답 형식의 message/code를 활용
@@ -40,7 +87,7 @@ export async function apiFetch(path, options = {}) {
 
 // 로그인 여부 간단 확인 — 각 보호 페이지 상단에서 호출
 export function requireLogin() {
-  if (!localStorage.getItem("accessToken")) {
+  if (!localStorage.getItem("refreshToken")) {
     location.href = "/login";
   }
 }
