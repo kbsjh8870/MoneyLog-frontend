@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { apiFetch, requireLogin } from "../api/client";
+import { API_BASE, apiFetch, requireLogin } from "../api/client";
 import Nav from "../components/Nav";
 import "./pages.css";
 
@@ -127,10 +127,57 @@ function Transaction() {
     }
   };
 
+  const handleExport = async () => {
+    setError("");
+    try {
+      const params = new URLSearchParams({ yearMonth });
+      if (typeFilter) params.set("type", typeFilter);
+      if (categoryFilter) params.set("categoryName", categoryFilter);
+
+      const token = localStorage.getItem("accessToken");
+      const res = await fetch(`${API_BASE}/api/transactions/export?${params.toString()}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.message || "CSV 내보내기 실패");
+      }
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "transactions.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   return (
     <div className="page-wrap">
       <Nav />
-      <h1>거래 내역</h1>
+      <div className="page-header-row">
+        <h1>거래 내역</h1>
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={handleExport}
+          title="CSV 내보내기"
+          aria-label="CSV 내보내기"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M5 3h11l5 5v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"
+              fill="#ffffff"
+            />
+            <rect x="7" y="4" width="8" height="5" fill="var(--color-primary)" />
+            <rect x="7" y="14" width="10" height="6" fill="var(--color-primary)" />
+          </svg>
+        </button>
+      </div>
 
       <div className="row">
         <input
